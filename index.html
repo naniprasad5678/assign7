@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Bank Simulator — Single Row</title>
+  <style>
+    :root {
+      --bg:#0f1724;--card:#0b1220;--muted:#9aa4b2;
+      --accent:#06b6d4;--success:#10b981;--danger:#ef4444
+    }
+    *{box-sizing:border-box}
+    body{
+      font-family:Inter,ui-sans-serif,system-ui;
+      margin:0;background:#071022;color:#e6eef6;min-height:100vh
+    }
+    .container{max-width:100%;margin:20px auto;padding:16px}
+    header{margin-bottom:14px}
+    h1{font-size:20px;margin:0}
+    .row{display:flex;gap:16px;align-items:flex-start;flex-wrap:nowrap;overflow-x:auto}
+    .card{
+      background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));
+      border-radius:12px;padding:14px;min-width:220px;
+      box-shadow:0 6px 18px rgba(2,6,23,0.6);
+    }
+    .stat{margin-top:6px}
+    .stat .big{font-size:18px;font-weight:700}
+    .muted{color:var(--muted);font-size:13px}
+    input,button{margin-top:6px;width:100%;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.05);background:transparent;color:inherit}
+    button{background:var(--accent);border:none;color:#042024;font-weight:600;cursor:pointer}
+    .notifications{max-height:280px;overflow:auto;margin-top:8px;display:flex;flex-direction:column;gap:6px}
+    .note{padding:8px;border-radius:8px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.04)}
+    .note.deposit{border-left:4px solid var(--success)}
+    .note.withdraw{border-left:4px solid var(--danger)}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Bank Behavior Simulator — Single Row Layout</h1>
+      <div class="muted">All sections aligned horizontally.</div>
+    </header>
+
+    <div class="row">
+      <!-- Amounts -->
+      <div class="card">
+        <h3>Amounts</h3>
+        <div class="stat"><div class="muted">Final balance</div><div id="finalBalance" class="big">₹0</div></div>
+        <div class="stat"><div class="muted">Total Deposited</div><div id="totalDep" class="big">₹0</div></div>
+        <div class="stat"><div class="muted">Total Withdrawn</div><div id="totalWdr" class="big">₹0</div></div>
+      </div>
+
+      <!-- Percentage Stats -->
+      <div class="card">
+        <h3>Percentage Stats</h3>
+        <div class="stat"><div class="muted">% Deposits (count)</div><div id="pctDepCount" class="big">0%</div></div>
+        <div class="stat"><div class="muted">% Withdrawals (count)</div><div id="pctWdrCount" class="big">0%</div></div>
+        <div class="stat"><div class="muted">% Deposits (amount)</div><div id="pctDepAmt" class="big">0%</div></div>
+        <div class="stat"><div class="muted">% Withdrawals (amount)</div><div id="pctWdrAmt" class="big">0%</div></div>
+      </div>
+
+      <!-- Calculator -->
+      <div class="card">
+        <h3>Percentage Calculator</h3>
+        <label class="muted">Base Amount</label>
+        <input id="calcAmount" type="number" value="10000" />
+        <label class="muted">Percentage (%)</label>
+        <input id="calcPercent" type="number" value="20" />
+        <button id="calcBtn">Calculate</button>
+        <div class="stat"><div class="muted">Result</div><div id="calcResult" class="big">₹0</div></div>
+      </div>
+
+      <!-- Notifications -->
+      <div class="card" style="min-width:300px">
+        <h3>Notifications</h3>
+        <div id="notifications" class="notifications"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const finalBalanceEl=document.getElementById('finalBalance');
+    const totalDepEl=document.getElementById('totalDep');
+    const totalWdrEl=document.getElementById('totalWdr');
+    const pctDepCountEl=document.getElementById('pctDepCount');
+    const pctWdrCountEl=document.getElementById('pctWdrCount');
+    const pctDepAmtEl=document.getElementById('pctDepAmt');
+    const pctWdrAmtEl=document.getElementById('pctWdrAmt');
+    const notificationsDiv=document.getElementById('notifications');
+    const calcBtn=document.getElementById('calcBtn');
+    const calcResult=document.getElementById('calcResult');
+    const calcAmount=document.getElementById('calcAmount');
+    const calcPercent=document.getElementById('calcPercent');
+
+    let state={balance:0,transactions:[]};
+    function formatCurrency(v){return '₹'+Number(v).toLocaleString('en-IN')}
+    function addTransaction(type,amount){
+      amount=Number(amount);
+      if(!amount)return;
+      if(type==='withdrawal'){if(amount>state.balance)amount=state.balance;state.balance-=amount;}
+      else{state.balance+=amount;}
+      state.transactions.push({type,amount});
+      render();
+      const note=document.createElement('div');
+      note.className='note '+type;
+      note.textContent=`${type==="deposit"?"Deposited":"Withdrew"} ${formatCurrency(amount)}`;
+      notificationsDiv.prepend(note);
+    }
+    function render(){
+      const dep=state.transactions.filter(t=>t.type==='deposit');
+      const wdr=state.transactions.filter(t=>t.type==='withdrawal');
+      const totalDep=dep.reduce((s,t)=>s+t.amount,0);
+      const totalWdr=wdr.reduce((s,t)=>s+t.amount,0);
+      const nTot=state.transactions.length;
+      const amtTot=totalDep+totalWdr;
+      finalBalanceEl.textContent=formatCurrency(state.balance);
+      totalDepEl.textContent=formatCurrency(totalDep);
+      totalWdrEl.textContent=formatCurrency(totalWdr);
+      pctDepCountEl.textContent=nTot?Math.round(dep.length/nTot*100)+'%':'0%';
+      pctWdrCountEl.textContent=nTot?Math.round(wdr.length/nTot*100)+'%':'0%';
+      pctDepAmtEl.textContent=amtTot?Math.round(totalDep/amtTot*100)+'%':'0%';
+      pctWdrAmtEl.textContent=amtTot?Math.round(totalWdr/amtTot*100)+'%':'0%';
+    }
+    calcBtn.onclick=()=>{
+      const base=Number(calcAmount.value),pct=Number(calcPercent.value);
+      calcResult.textContent=formatCurrency((base*pct)/100);
+    }
+    // seed
+    addTransaction('deposit',10000);
+    addTransaction('withdrawal',2500);
+  </script>
+</body>
+</html>
