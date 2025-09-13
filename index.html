@@ -3,33 +3,45 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Bank Simulator — Single Row</title>
+  <title>Bank Behavior Simulator — Username + One Row</title>
   <style>
-    :root {
-      --bg:#0f1724;--card:#0b1220;--muted:#9aa4b2;
-      --accent:#06b6d4;--success:#10b981;--danger:#ef4444
-    }
+    :root {--bg:#0f1724;--card:#0b1220;--muted:#9aa4b2;--accent:#06b6d4;--success:#10b981;--danger:#ef4444}
     *{box-sizing:border-box}
     body{
-      font-family:Inter,ui-sans-serif,system-ui;
-      margin:0;background:#071022;color:#e6eef6;min-height:100vh
+      font-family:Inter,ui-sans-serif,system-ui,Segoe UI,Helvetica,Arial;
+      margin:0;
+      background:linear-gradient(180deg,#071022 0%, #081226 100%);
+      color:#e6eef6;min-height:100vh
     }
-    .container{max-width:100%;margin:20px auto;padding:16px}
-    header{margin-bottom:14px}
+    .container{max-width:2200px;margin:28px auto;padding:20px}
+    header{display:flex;align-items:center;gap:16px;margin-bottom:18px}
     h1{font-size:20px;margin:0}
-    .row{display:flex;gap:16px;align-items:flex-start;flex-wrap:nowrap;overflow-x:auto}
     .card{
       background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));
-      border-radius:12px;padding:14px;min-width:220px;
+      border-radius:12px;padding:16px;
       box-shadow:0 6px 18px rgba(2,6,23,0.6);
+      min-width:240px;
     }
-    .stat{margin-top:6px}
-    .stat .big{font-size:18px;font-weight:700}
+    .row{display:flex;gap:16px;overflow-x:auto}
+    label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+    input[type="number"],input[type="text"],select{
+      width:100%;padding:8px;border-radius:8px;
+      border:1px solid rgba(255,255,255,0.04);
+      background:transparent;color:inherit
+    }
+    button{
+      background:var(--accent);border:none;padding:10px 12px;
+      border-radius:10px;color:#042024;font-weight:600;cursor:pointer
+    }
     .muted{color:var(--muted);font-size:13px}
-    input,button{margin-top:6px;width:100%;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.05);background:transparent;color:inherit}
-    button{background:var(--accent);border:none;color:#042024;font-weight:600;cursor:pointer}
-    .notifications{max-height:280px;overflow:auto;margin-top:8px;display:flex;flex-direction:column;gap:6px}
-    .note{padding:8px;border-radius:8px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.04)}
+    .stat{display:flex;flex-direction:column;padding:10px;border-radius:8px;
+      background:rgba(255,255,255,0.01);}
+    .stat .big{font-size:18px;font-weight:700}
+    .notifications{max-height:420px;overflow:auto;margin-top:10px;
+      padding:8px;display:flex;flex-direction:column;gap:8px}
+    .note{padding:10px;border-radius:8px;
+      background:linear-gradient(90deg,rgba(255,255,255,0.01),rgba(255,255,255,0.005));
+      border:1px solid rgba(255,255,255,0.02)}
     .note.deposit{border-left:4px solid var(--success)}
     .note.withdraw{border-left:4px solid var(--danger)}
   </style>
@@ -37,48 +49,78 @@
 <body>
   <div class="container">
     <header>
-      <h1>Bank Behavior Simulator — Single Row Layout</h1>
-      <div class="muted">All sections aligned horizontally.</div>
+      <div class="card" style="padding:8px 12px;display:flex;align-items:center">
+        💰
+      </div>
+      <div>
+        <h1>Bank Behavior Simulator — Inline + Username</h1>
+        <div class="muted">Deposits, withdrawals, percentages, usernames & notifications.</div>
+      </div>
     </header>
 
     <div class="row">
       <!-- Amounts -->
       <div class="card">
         <h3>Amounts</h3>
-        <div class="stat"><div class="muted">Final balance</div><div id="finalBalance" class="big">₹0</div></div>
-        <div class="stat"><div class="muted">Total Deposited</div><div id="totalDep" class="big">₹0</div></div>
-        <div class="stat"><div class="muted">Total Withdrawn</div><div id="totalWdr" class="big">₹0</div></div>
+        <div style="display:grid;gap:8px">
+          <div class="stat"><div class="muted">Final balance</div><div id="finalBalance" class="big">₹0</div></div>
+          <div class="stat"><div class="muted">Total Deposited</div><div id="totalDep" class="big">₹0</div></div>
+          <div class="stat"><div class="muted">Total Withdrawn</div><div id="totalWdr" class="big">₹0</div></div>
+        </div>
       </div>
 
       <!-- Percentage Stats -->
       <div class="card">
         <h3>Percentage Stats</h3>
-        <div class="stat"><div class="muted">% Deposits (count)</div><div id="pctDepCount" class="big">0%</div></div>
-        <div class="stat"><div class="muted">% Withdrawals (count)</div><div id="pctWdrCount" class="big">0%</div></div>
-        <div class="stat"><div class="muted">% Deposits (amount)</div><div id="pctDepAmt" class="big">0%</div></div>
-        <div class="stat"><div class="muted">% Withdrawals (amount)</div><div id="pctWdrAmt" class="big">0%</div></div>
+        <div style="display:grid;gap:8px">
+          <div class="stat"><div class="muted">% Deposits (count)</div><div id="pctDepCount" class="big">0%</div></div>
+          <div class="stat"><div class="muted">% Withdrawals (count)</div><div id="pctWdrCount" class="big">0%</div></div>
+          <div class="stat"><div class="muted">% Deposits (amount)</div><div id="pctDepAmt" class="big">0%</div></div>
+          <div class="stat"><div class="muted">% Withdrawals (amount)</div><div id="pctWdrAmt" class="big">0%</div></div>
+        </div>
       </div>
 
-      <!-- Calculator -->
+      <!-- Percentage Calculator -->
       <div class="card">
         <h3>Percentage Calculator</h3>
-        <label class="muted">Base Amount</label>
+        <label>Base Amount</label>
         <input id="calcAmount" type="number" value="10000" />
-        <label class="muted">Percentage (%)</label>
+        <label>Percentage (%)</label>
         <input id="calcPercent" type="number" value="20" />
-        <button id="calcBtn">Calculate</button>
-        <div class="stat"><div class="muted">Result</div><div id="calcResult" class="big">₹0</div></div>
+        <button id="calcBtn" style="margin-top:8px">Calculate</button>
+        <div id="calcResult" class="stat" style="margin-top:8px">
+          <div class="muted">Result</div><div class="big">₹0</div>
+        </div>
+      </div>
+
+      <!-- New Transaction -->
+      <div class="card">
+        <h3>New Transaction</h3>
+        <label>Username</label>
+        <input id="txUser" type="text" placeholder="Enter username" />
+        <label>Type</label>
+        <select id="txType">
+          <option value="deposit">Deposit</option>
+          <option value="withdrawal">Withdraw</option>
+        </select>
+        <label>Amount</label>
+        <input id="txAmount" type="number" placeholder="Enter amount" />
+        <button id="txBtn" style="margin-top:8px">Add Transaction</button>
       </div>
 
       <!-- Notifications -->
       <div class="card" style="min-width:300px">
         <h3>Notifications</h3>
+        <div class="muted">Click to copy a notification.</div>
         <div id="notifications" class="notifications"></div>
       </div>
     </div>
+
+    <footer class="muted" style="margin-top:12px">Built for demo — inline row layout with usernames.</footer>
   </div>
 
   <script>
+    const notificationsDiv=document.getElementById('notifications');
     const finalBalanceEl=document.getElementById('finalBalance');
     const totalDepEl=document.getElementById('totalDep');
     const totalWdrEl=document.getElementById('totalWdr');
@@ -86,48 +128,79 @@
     const pctWdrCountEl=document.getElementById('pctWdrCount');
     const pctDepAmtEl=document.getElementById('pctDepAmt');
     const pctWdrAmtEl=document.getElementById('pctWdrAmt');
-    const notificationsDiv=document.getElementById('notifications');
+    const calcAmountInput=document.getElementById('calcAmount');
+    const calcPercentInput=document.getElementById('calcPercent');
     const calcBtn=document.getElementById('calcBtn');
-    const calcResult=document.getElementById('calcResult');
-    const calcAmount=document.getElementById('calcAmount');
-    const calcPercent=document.getElementById('calcPercent');
+    const calcResultEl=document.querySelector('#calcResult .big');
+    const txUser=document.getElementById('txUser');
+    const txType=document.getElementById('txType');
+    const txAmount=document.getElementById('txAmount');
+    const txBtn=document.getElementById('txBtn');
 
     let state={balance:0,transactions:[]};
-    function formatCurrency(v){return '₹'+Number(v).toLocaleString('en-IN')}
-    function addTransaction(type,amount){
+
+    function formatCurrency(v){
+      return '₹'+Number(v).toLocaleString('en-IN',{maximumFractionDigits:0});
+    }
+    function addTransaction(user,type,amount,when=new Date()){
       amount=Number(amount);
-      if(!amount)return;
-      if(type==='withdrawal'){if(amount>state.balance)amount=state.balance;state.balance-=amount;}
-      else{state.balance+=amount;}
-      state.transactions.push({type,amount});
-      render();
+      if(!amount||amount<=0)return;
+      if(type==='withdrawal'){
+        if(amount>state.balance)amount=state.balance;
+        state.balance-=amount;
+      }else{
+        state.balance+=amount;
+      }
+      const tx={user:user||"Anonymous",type,amount,timestamp:new Date(when)};
+      state.transactions.push(tx);
+      pushNotification(tx);
+      renderSummary();
+    }
+    function pushNotification(tx){
       const note=document.createElement('div');
-      note.className='note '+type;
-      note.textContent=`${type==="deposit"?"Deposited":"Withdrew"} ${formatCurrency(amount)}`;
+      note.className='note '+(tx.type==='deposit'?'deposit':'withdraw');
+      const verb=tx.type==='deposit'?'deposited':'withdrew';
+      const timeStr=new Date(tx.timestamp).toLocaleString();
+      note.textContent=`${tx.user} ${verb} ${tx.amount.toLocaleString('en-IN')} at ${timeStr}`;
+      note.title='Click to copy';
+      note.addEventListener('click',()=>{
+        navigator.clipboard&&navigator.clipboard.writeText(note.textContent);
+        note.style.opacity=0.7;setTimeout(()=>note.style.opacity=1,300);
+      });
       notificationsDiv.prepend(note);
     }
-    function render(){
+    function renderSummary(){
       const dep=state.transactions.filter(t=>t.type==='deposit');
       const wdr=state.transactions.filter(t=>t.type==='withdrawal');
       const totalDep=dep.reduce((s,t)=>s+t.amount,0);
       const totalWdr=wdr.reduce((s,t)=>s+t.amount,0);
+      const nDep=dep.length,nWdr=wdr.length;
       const nTot=state.transactions.length;
       const amtTot=totalDep+totalWdr;
       finalBalanceEl.textContent=formatCurrency(state.balance);
       totalDepEl.textContent=formatCurrency(totalDep);
       totalWdrEl.textContent=formatCurrency(totalWdr);
-      pctDepCountEl.textContent=nTot?Math.round(dep.length/nTot*100)+'%':'0%';
-      pctWdrCountEl.textContent=nTot?Math.round(wdr.length/nTot*100)+'%':'0%';
-      pctDepAmtEl.textContent=amtTot?Math.round(totalDep/amtTot*100)+'%':'0%';
-      pctWdrAmtEl.textContent=amtTot?Math.round(totalWdr/amtTot*100)+'%':'0%';
+      pctDepCountEl.textContent=nTot?(Math.round(nDep/nTot*100)+'%'):'0%';
+      pctWdrCountEl.textContent=nTot?(Math.round(nWdr/nTot*100)+'%'):'0%';
+      pctDepAmtEl.textContent=amtTot?(Math.round(totalDep/amtTot*100)+'%'):'0%';
+      pctWdrAmtEl.textContent=amtTot?(Math.round(totalWdr/amtTot*100)+'%'):'0%';
     }
-    calcBtn.onclick=()=>{
-      const base=Number(calcAmount.value),pct=Number(calcPercent.value);
-      calcResult.textContent=formatCurrency((base*pct)/100);
-    }
-    // seed
-    addTransaction('deposit',10000);
-    addTransaction('withdrawal',2500);
+    calcBtn.addEventListener('click',()=>{
+      const base=Number(calcAmountInput.value);
+      const pct=Number(calcPercentInput.value);
+      const result=(base*pct)/100;
+      calcResultEl.textContent=formatCurrency(result);
+    });
+    txBtn.addEventListener('click',()=>{
+      const user=txUser.value||"Anonymous";
+      const type=txType.value;
+      const amount=Number(txAmount.value);
+      if(amount>0){
+        addTransaction(user,type,amount,new Date());
+        txAmount.value='';
+      }
+    });
+    renderSummary();
   </script>
 </body>
 </html>
